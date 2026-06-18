@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      Volunteer Classification — Klasifikasi Otomatis Pendaftar PIMNAS 38
+    </title>
+    <meta
+      name="description"
+      content="Sistem text mining berbasis TF-IDF + SVM untuk mengkategorikan pendaftar volunteer berdasarkan pengalaman, organisasi, dan bakat mereka secara otomatis."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/landing.css') }}"
+    />
+  </head>
+  <body class="landing-body">
+    <header class="nav-wrap">
+      <nav class="navbar landing-nav">
+        <a href="/" class="brand">
+          <span class="brand-name">Volunteer Classification</span>
+        </a>
+        <div class="nav-links">
+          <a href="#fitur" class="nav-link">Fitur</a>
+          <a href="#cara-kerja" class="nav-link">Cara Kerja</a>
+          <a href="#teknologi" class="nav-link">Teknologi</a>
+        </div>
+        <div class="nav-actions">
+          <a href="/classify" class="btn btn-primary btn-sm gradient">
+            Mulai
+            <svg
+              width="13"
+              height="13"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <line x1="5" y1="12" x2="19" y2="12" />
+              <polyline points="12 5 19 12 12 19" />
+            </svg>
+          </a>
+          <button
+            class="dark-toggle"
+            id="darkToggle"
+            aria-label="Toggle dark mode"
+          >
+            <svg
+              class="icon-sun"
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="5" />
+              <line x1="12" y1="1" x2="12" y2="3" />
+              <line x1="12" y1="21" x2="12" y2="23" />
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+              <line x1="1" y1="12" x2="3" y2="12" />
+              <line x1="21" y1="12" x2="23" y2="12" />
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+            </svg>
+            <svg
+              class="icon-moon"
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <!-- ═════ HERO ═════ -->
+      <section class="hero">
+        <div class="hero-inner">
+          <div class="hero-ascii" aria-label="Volunteer Classify" role="img">
+            <div class="ascii-line ascii-fg"></div>
+            <div class="ascii-line ascii-accent"></div>
+            <span class="ascii-cursor" aria-hidden="true">_</span>
+          </div>
+
+          <p class="hero-sub">
+            Sistem text mining berbasis <strong>TF-IDF</strong> dan
+            <strong>Support Vector Machine</strong> untuk mengkategorikan
+            ratusan pendaftar berdasarkan pengalaman kegiatan, organisasi, dan
+            bakat mereka — dalam hitungan detik.
+          </p>
+
+          <div class="hero-cta">
+            <a href="/classify" class="btn btn-primary btn-lg gradient">
+              Mulai Klasifikasi
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <line x1="5" y1="12" x2="19" y2="12" />
+                <polyline points="12 5 19 12 12 19" />
+              </svg>
+            </a>
+            <a href="#cara-kerja" class="btn btn-secondary btn-lg">
+              Pelajari Cara Kerja
+            </a>
+          </div>
+        </div>
+
+        <!-- Decorative result preview card -->
+        <div class="hero-preview" aria-hidden="true">
+          <div class="preview-card">
+            <div class="preview-head">
+              <div class="preview-dots">
+                <span></span><span></span><span></span>
+              </div>
+              <div class="preview-title">hasil_klasifikasi.xlsx</div>
+            </div>
+            <div class="preview-body">
+              <div class="preview-row preview-row-head">
+                <span>Nama</span><span>NIM</span><span>Prediksi</span>
+              </div>
+              <div class="preview-row">
+                <span>Andi Putra</span><span>D12119001</span>
+                <span class="tag tag-a">Kreatif</span>
+              </div>
+              <div class="preview-row">
+                <span>Sari Dewi</span><span>H21118044</span>
+                <span class="tag tag-b">Olahraga</span>
+              </div>
+              <div class="preview-row">
+                <span>Rizki Aulia</span><span>E11120087</span>
+                <span class="tag tag-d">Komunikasi</span>
+              </div>
+              <div class="preview-row">
+                <span>Maya Sari</span><span>F31119025</span>
+                <span class="tag tag-a">Kreatif</span>
+              </div>
+              <div class="preview-row preview-row-fade">
+                <span>Bayu Pratama</span><span>D12119032</span>
+                <span class="tag tag-b">Olahraga</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═════ FITUR ═════ -->
+      <section id="fitur" class="features">
+        <div class="section-head">
+          <div class="section-eyebrow">Fitur Utama</div>
+          <h2 class="section-title">Apa yang bisa dilakukan?</h2>
+          <p class="section-sub">
+            Tiga kemampuan inti yang dirancang khusus untuk data pendaftar
+            volunteer kampus.
+          </p>
+        </div>
+
+        <div class="features-grid">
+          <article class="feature-card">
+            <div class="feature-icon">
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+            </div>
+            <h3>Upload Massal</h3>
+            <p>
+              Excel atau CSV dari Google Form. Banyak file sekaligus, dengan
+              deduplikasi NIM otomatis dan validasi struktur kolom.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"
+                />
+                <line x1="7" y1="7" x2="7.01" y2="7" />
+              </svg>
+            </div>
+            <h3>Multi-Label</h3>
+            <p>
+              Satu pendaftar bisa cocok untuk lebih dari satu kategori. Berbasis
+              OneVsRest LinearSVC dengan
+              <span class="mono">class_weight='balanced'</span>.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <line x1="2" y1="12" x2="22" y2="12" />
+                <path
+                  d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"
+                />
+              </svg>
+            </div>
+            <h3>Bahasa Indonesia</h3>
+            <p>
+              Stemming dan stopword removal pakai Sastrawi. Disesuaikan untuk
+              istilah kampus, organisasi, dan kegiatan kemahasiswaan.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ═════ CARA KERJA ═════ -->
+      <section id="cara-kerja" class="how">
+        <div class="section-head">
+          <div class="section-eyebrow">Cara Kerja</div>
+          <h2 class="section-title">Empat langkah, hasil siap pakai</h2>
+          <p class="section-sub">
+            Dari file mentah Google Form sampai Excel berisi prediksi —
+            sepenuhnya otomatis.
+          </p>
+        </div>
+
+        <div class="how-steps">
+          <div class="how-step">
+            <div class="how-num">01</div>
+            <h3>Upload</h3>
+            <p>
+              Unggah file Excel/CSV pendaftar (Nama, NIM, Pengalaman Kegiatan,
+              Pengalaman Organisasi, Bakat Khusus).
+            </p>
+          </div>
+
+          <div class="how-arrow" aria-hidden="true">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <line x1="5" y1="12" x2="19" y2="12" />
+              <polyline points="12 5 19 12 12 19" />
+            </svg>
+          </div>
+
+          <div class="how-step">
+            <div class="how-num">02</div>
+            <h3>Validasi</h3>
+            <p>
+              Sistem cek struktur kolom dan menampilkan preview baris pertama.
+              Anda bisa konfirmasi sebelum lanjut.
+            </p>
+          </div>
+
+          <div class="how-arrow" aria-hidden="true">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <line x1="5" y1="12" x2="19" y2="12" />
+              <polyline points="12 5 19 12 12 19" />
+            </svg>
+          </div>
+
+          <div class="how-step">
+            <div class="how-num">03</div>
+            <h3>Klasifikasi</h3>
+            <p>
+              Preprocessing → TF-IDF transform → SVM predict. Progress
+              ditampilkan real-time via Server-Sent Events.
+            </p>
+          </div>
+
+          <div class="how-arrow" aria-hidden="true">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <line x1="5" y1="12" x2="19" y2="12" />
+              <polyline points="12 5 19 12 12 19" />
+            </svg>
+          </div>
+
+          <div class="how-step">
+            <div class="how-num">04</div>
+            <h3>Download</h3>
+            <p>
+              Hasil disajikan dalam Excel dengan kolom prediksi multi-label,
+              teks gabungan, dan teks olahan.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═════ TEKNOLOGI ═════ -->
+      <section id="teknologi" class="tech">
+        <div class="section-head">
+          <div class="section-eyebrow">Teknologi</div>
+          <h2 class="section-title">Dibangun dengan stack yang solid</h2>
+          <p class="section-sub">
+            Setiap komponen dipilih dengan alasan metodologis untuk dataset
+            multi-label berbahasa Indonesia.
+          </p>
+        </div>
+
+        <div class="tech-grid">
+          <div class="tech-card">
+            <div class="tech-card-name">TF-IDF</div>
+            <div class="tech-card-desc">
+              Ekstraksi fitur n-gram (1–2) dengan
+              <span class="mono">sublinear_tf</span> dan
+              <span class="mono">min_df=2</span>.
+            </div>
+          </div>
+          <div class="tech-card">
+            <div class="tech-card-name">LinearSVC</div>
+            <div class="tech-card-desc">
+              SVM linier OneVsRest cocok untuk teks high-dimensional dan
+              multi-label.
+            </div>
+          </div>
+          <div class="tech-card">
+            <div class="tech-card-name">Sastrawi</div>
+            <div class="tech-card-desc">
+              Stemmer dan stopword Bahasa Indonesia, ekstensi domain kampus.
+            </div>
+          </div>
+          <div class="tech-card">
+            <div class="tech-card-name">scikit-learn</div>
+            <div class="tech-card-desc">
+              Pipeline TF-IDF + SVM dengan
+              <span class="mono">MultilabelStratifiedKFold</span>.
+            </div>
+          </div>
+          <div class="tech-card">
+            <div class="tech-card-name">Flask + SSE</div>
+            <div class="tech-card-desc">
+              Web server ringan dengan progress streaming via Server-Sent
+              Events.
+            </div>
+          </div>
+          <div class="tech-card">
+            <div class="tech-card-name">5-Fold CV</div>
+            <div class="tech-card-desc">
+              Nested cross-validation dengan GridSearchCV untuk pemilihan
+              hyperparameter C.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═════ CTA — inline upload, jumps to preview on /classify ═════ -->
+      <section class="cta-bottom">
+        <div class="cta-card cta-upload">
+          <h2 class="cta-title">Siap untuk mengklasifikasi?</h2>
+          <div class="drop-zone" id="cta-dz">
+            <input
+              type="file"
+              id="cta-file-inp"
+              accept=".csv,.xlsx,.xls"
+              hidden
+            />
+            <div class="dz-icon">
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="var(--accent)"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+            </div>
+            <p class="dz-title">Drag &amp; drop file di sini</p>
+            <p class="dz-sub">
+              atau klik untuk memilih file (.csv, .xlsx, .xls)
+            </p>
+          </div>
+
+          <div class="required-info">
+            <strong>Kolom yang diperlukan:</strong>
+            <span class="col-tag">nama</span>
+            <span class="col-tag">nim</span>
+            <span class="col-tag">pengalaman kegiatan</span>
+            <span class="col-tag">pengalaman organisasi</span>
+            <span class="col-tag">bakat khusus</span>
+          </div>
+
+          <div class="cta-status" id="cta-status" hidden></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <span class="footer-tag"
+            >© 2026 Firmansyah — All rights reserved.</span
+          >
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      (() => {
+        const html = document.documentElement;
+        if (localStorage.getItem("theme") === "dark")
+          html.setAttribute("data-theme", "dark");
+        document.getElementById("darkToggle")?.addEventListener("click", () => {
+          const isDark = html.getAttribute("data-theme") === "dark";
+          if (isDark) {
+            html.removeAttribute("data-theme");
+            localStorage.setItem("theme", "light");
+          } else {
+            html.setAttribute("data-theme", "dark");
+            localStorage.setItem("theme", "dark");
+          }
+        });
+
+        // Reveal on scroll
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((e) => {
+              if (e.isIntersecting) {
+                e.target.classList.add("in-view");
+                io.unobserve(e.target);
+              }
+            });
+          },
+          { threshold: 0.12 },
+        );
+        document
+          .querySelectorAll(".reveal, .feature-card, .how-step, .tech-card")
+          .forEach((el) => io.observe(el));
+
+        // ─── CTA Upload — validate then jump to /classify preview ───
+        const dz = document.getElementById("cta-dz");
+        const inp = document.getElementById("cta-file-inp");
+        const statusEl = document.getElementById("cta-status");
+        if (!dz || !inp || !statusEl) return;
+
+        function setStatus(kind, msg) {
+          statusEl.hidden = false;
+          statusEl.className = "cta-status status-" + kind;
+          statusEl.textContent = msg;
+        }
+        function clearStatus() {
+          statusEl.hidden = true;
+          statusEl.className = "cta-status";
+          statusEl.textContent = "";
+        }
+
+        function fileToBase64(file) {
+          return new Promise((resolve, reject) => {
+            const r = new FileReader();
+            r.onload = () => {
+              const s = String(r.result || "");
+              const i = s.indexOf(",");
+              resolve(i >= 0 ? s.slice(i + 1) : s);
+            };
+            r.onerror = () => reject(r.error);
+            r.readAsDataURL(file);
+          });
+        }
+
+        async function handleCtaFile(file) {
+          if (!file) return;
+          dz.classList.add("loading");
+          setStatus("validating", `Memvalidasi ${file.name}…`);
+
+          try {
+            const fd = new FormData();
+            fd.append("file", file);
+            const res = await fetch("/api/validate", {
+              method: "POST",
+              body: fd,
+            });
+            const data = await res.json();
+
+            if (!res.ok) {
+              dz.classList.remove("loading");
+              setStatus("error", data.error || "Validasi gagal.");
+              return;
+            }
+
+            setStatus(
+              "success",
+              `File valid (${data.rows} baris). Mengarahkan ke preview…`,
+            );
+
+            const base64 = await fileToBase64(file);
+            sessionStorage.setItem(
+              "pendingFile",
+              JSON.stringify({
+                name: file.name,
+                type:
+                  file.type ||
+                  (file.name.toLowerCase().endsWith(".csv")
+                    ? "text/csv"
+                    : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
+                base64,
+                rows: data.rows,
+                columns: data.columns,
+                preview: data.preview,
+              }),
+            );
+
+            setTimeout(() => {
+              window.location.href = "/classify";
+            }, 600);
+          } catch (err) {
+            dz.classList.remove("loading");
+            setStatus("error", `Gagal mengirim file: ${err.message}`);
+          }
+        }
+
+        dz.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          dz.classList.add("drag-over");
+        });
+        dz.addEventListener("dragleave", () =>
+          dz.classList.remove("drag-over"),
+        );
+        dz.addEventListener("drop", (e) => {
+          e.preventDefault();
+          dz.classList.remove("drag-over");
+          const f = e.dataTransfer?.files?.[0];
+          if (f) handleCtaFile(f);
+        });
+        dz.addEventListener("click", () => inp.click());
+        inp.addEventListener("change", (e) => {
+          const f = e.target.files?.[0];
+          if (f) handleCtaFile(f);
+          inp.value = "";
+        });
+
+        // ─── Custom Cursor ─ outline circle that fills red on hover ───
+        // Skip on touch devices — they don't have a hover concept.
+        const fineCursor = window.matchMedia("(pointer: fine)").matches;
+        if (fineCursor) {
+          const ring = document.createElement("div");
+          ring.className = "cursor-ring";
+          ring.innerHTML = '<div class="cursor-ring-dot"></div>';
+          document.body.appendChild(ring);
+
+          // Position via transform on parent (no transition lag).
+          // Color/scale animation is on inner dot via CSS transition.
+          let rafPending = false;
+          let lastX = 0,
+            lastY = 0;
+          const updatePos = () => {
+            ring.style.transform = `translate3d(${lastX}px, ${lastY}px, 0)`;
+            rafPending = false;
+          };
+          document.addEventListener("mousemove", (e) => {
+            lastX = e.clientX;
+            lastY = e.clientY;
+            ring.classList.add("is-active");
+            if (!rafPending) {
+              rafPending = true;
+              requestAnimationFrame(updatePos);
+            }
+          });
+          document.addEventListener("mouseleave", () =>
+            ring.classList.remove("is-active"),
+          );
+          document.addEventListener("mouseenter", () =>
+            ring.classList.add("is-active"),
+          );
+
+          // Toggle hover state on interactive elements
+          const hoverSel =
+            "a, button, .btn, .feature-card, .how-step, .tech-card, " +
+            ".hero-preview, .drop-zone, .nav-link, .dark-toggle, .meta-pill";
+          document.addEventListener(
+            "mouseover",
+            (e) => {
+              if (e.target.closest(hoverSel)) ring.classList.add("is-hover");
+            },
+            true,
+          );
+          document.addEventListener(
+            "mouseout",
+            (e) => {
+              if (
+                e.target.closest(hoverSel) &&
+                !e.relatedTarget?.closest(hoverSel)
+              ) {
+                ring.classList.remove("is-hover");
+              }
+            },
+            true,
+          );
+        }
+      })();
+    </script>
+  </body>
+</html>

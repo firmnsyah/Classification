@@ -1,0 +1,801 @@
+/* ═══════════════════════════════════════════════════════════════
+   Landing Page — extends style.css design tokens
+   Container width = 820px (matches .navbar in style.css)
+═══════════════════════════════════════════════════════════════ */
+
+.landing-body {
+  overflow-x: hidden;
+}
+
+/* ─── Custom Cursor (fine pointers only) ───────────────────── */
+@media (pointer: fine) {
+  .landing-body,
+  .landing-body * {
+    cursor: none;
+  }
+  /* Allow text cursor on actual text inputs (none currently, but defensive) */
+  .landing-body input[type="text"],
+  .landing-body input[type="email"],
+  .landing-body textarea {
+    cursor: text;
+  }
+}
+
+.cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 9999;
+  /* JS sets transform: translate3d(x, y, 0) — no transition so cursor
+     follows mouse instantly. Visual is on .cursor-ring-dot child. */
+  transform: translate3d(-100px, -100px, 0);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.cursor-ring.is-active {
+  opacity: 1;
+}
+.cursor-ring-dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px; /* center on parent's anchor point */
+  border: 2px solid #000;
+  border-radius: 50%;
+  background: transparent;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s cubic-bezier(0.2, 0.8, 0.25, 1);
+  transform: scale(1);
+}
+.cursor-ring.is-hover .cursor-ring-dot {
+  background-color: var(--accent);
+  border-color: #000;
+  transform: scale(1.35);
+}
+
+/* Hide custom cursor + restore native on touch / no-hover devices */
+@media (hover: none), (pointer: coarse) {
+  .cursor-ring {
+    display: none;
+  }
+}
+
+/* Dark mode: outline goes white so it's visible on dark bg */
+html[data-theme="dark"] .cursor-ring-dot {
+  border-color: var(--fg);
+}
+html[data-theme="dark"] .cursor-ring.is-hover .cursor-ring-dot {
+  border-color: var(--fg);
+}
+
+/* ─── Remove button shadows on landing only ────────────────── */
+.landing-body .btn,
+.landing-body .btn:hover,
+.landing-body .btn:active {
+  box-shadow: none !important;
+}
+
+/* ─── Navbar additions ─────────────────────────────────────── */
+.brand {
+  color: var(--fg);
+}
+.landing-nav .nav-links {
+  display: flex;
+  gap: 22px;
+  margin-left: auto;
+  margin-right: 16px;
+}
+.nav-link {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--fg-muted);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+  transition:
+    color 0.2s,
+    text-decoration-color 0.2s;
+}
+.nav-link:hover {
+  color: var(--fg);
+  text-decoration-color: var(--accent);
+}
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+@media (max-width: 760px) {
+  .landing-nav .nav-links {
+    display: none;
+  }
+}
+
+/* ─── Section utility ──────────────────────────────────────── */
+/* Mirror the .nav-wrap + .navbar pattern from style.css so the
+   horizontal edges of each section line up EXACTLY with the navbar:
+     outer section  = full width + 24px horizontal padding  (= .nav-wrap)
+     inner block    = max-width: 820px, centered             (= .navbar) */
+.hero,
+.features,
+.how,
+.tech,
+.cta-bottom {
+  padding-left: 24px;
+  padding-right: 24px;
+  box-sizing: border-box;
+}
+
+.hero-inner,
+.hero-preview,
+.features-grid,
+.tech-grid,
+.cta-card,
+.footer-inner {
+  max-width: 820px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.section-head {
+  text-align: center;
+  max-width: 600px;
+  margin: 0 auto 40px;
+}
+.section-eyebrow {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+/* Override style.css's .section-title (which is display:flex with an
+   accent ::before bar) — on the landing we want plain centered headings. */
+.landing-body .section-title {
+  display: block;
+  text-align: center;
+  font-size: clamp(24px, 3.2vw, 32px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin-bottom: 10px;
+}
+.landing-body .section-title::before {
+  display: none;
+  content: none;
+}
+.section-sub {
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: var(--fg-muted);
+}
+
+/* ─── Buttons (extra sizes) ────────────────────────────────── */
+.btn-lg {
+  padding: 13px 28px;
+  font-size: 14.5px;
+  border-radius: var(--radius-sm);
+}
+
+/* ─── HERO — single column, centered, no decorative gradient ── */
+.hero {
+  padding-top: 64px;
+  padding-bottom: 72px;
+  text-align: center;
+  display: block;
+}
+
+.hero-inner {
+  animation: slideUp 0.6s ease-out both;
+}
+.hero-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  background: var(--accent-light);
+  border: 1px solid color-mix(in oklch, var(--accent) 20%, transparent);
+  padding: 6px 14px;
+  border-radius: 20px;
+  margin-bottom: 22px;
+}
+.hero-tag-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: pulse 2.4s ease-in-out infinite;
+}
+
+/* ASCII art hero title — figlet "ansi_shadow" font, Claude Code / GitHub CLI
+   style with solid Unicode block characters (██╗ ╔ ╚ ═). No gaps between rows
+   because the block glyphs fill the full em-box. */
+.hero-ascii {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  margin-bottom: 28px;
+  line-height: 1;
+}
+/* PNG mask approach — bypass browser text rendering entirely.
+   Each ASCII art is pre-rendered to a transparent PNG (black ink, alpha mask).
+   We use the PNG as `mask-image` and color the visible area via background.
+   This way colors still follow var(--fg) / var(--accent) for dark mode. */
+.ascii-line {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  /* Aspect ratios from PNG dimensions (set inline per-line below). */
+  background-color: currentColor;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+.ascii-fg {
+  color: var(--fg);
+  aspect-ratio: 1412 / 242;
+  -webkit-mask-image: url("../img/ascii-volunteer.png");
+  mask-image: url("../img/ascii-volunteer.png");
+}
+/* CLASSIFY has fewer characters than VOLUNTEER (60 vs 78). To keep both at
+   the same per-character size, scale CLASSIFY's width proportionally. */
+.ascii-accent {
+  color: var(--accent);
+  width: calc(100% * 1088 / 1412); /* ~77% — same char size as VOLUNTEER */
+  aspect-ratio: 1088 / 242;
+  -webkit-mask-image: url("../img/ascii-classify.png");
+  mask-image: url("../img/ascii-classify.png");
+}
+.ascii-fg {
+  color: var(--fg);
+}
+.ascii-accent {
+  color: var(--accent);
+}
+.ascii-cursor {
+  display: inline-block;
+  margin-top: 8px;
+  font-family: var(--mono);
+  font-size: clamp(28px, 4vw, 44px);
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1;
+  animation: ascii-blink 1s steps(2, jump-none) infinite;
+}
+@keyframes ascii-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.hero-sub {
+  font-size: 15.5px;
+  line-height: 1.7;
+  color: var(--fg-muted);
+  margin: 0 auto 28px;
+  max-width: 560px;
+}
+.hero-sub strong {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.hero-cta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 30px;
+}
+
+.hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 48px;
+}
+.meta-pill {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--fg-muted);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  padding: 6px 12px;
+  border-radius: 20px;
+}
+
+/* Cursor hint — interactive feel on cards */
+.feature-card,
+.how-step,
+.tech-card,
+.hero-preview {
+  cursor: pointer;
+}
+
+/* ─── Hero preview card (mock) ─────────────────────────────── */
+.hero-preview {
+  animation: slideUp 0.7s ease-out 0.05s both;
+}
+.preview-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  text-align: left;
+}
+.preview-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in oklch, var(--bg) 55%, var(--bg-card));
+}
+.preview-dots {
+  display: flex;
+  gap: 6px;
+}
+.preview-dots span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--border);
+}
+.preview-dots span:first-child {
+  background: oklch(0.75 0.15 25);
+}
+.preview-dots span:nth-child(2) {
+  background: oklch(0.82 0.13 80);
+}
+.preview-dots span:last-child {
+  background: oklch(0.75 0.13 145);
+}
+.preview-title {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--fg-muted);
+}
+.preview-body {
+  padding: 8px 18px 14px;
+}
+.preview-row {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr 1.5fr;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 0;
+  font-size: 12.5px;
+  border-bottom: 1px dashed var(--border);
+}
+.preview-row:last-child {
+  border-bottom: none;
+}
+.preview-row > span:nth-child(2) {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--fg-muted);
+}
+.preview-row-head {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+  font-weight: 600;
+}
+.preview-row-head > span {
+  color: var(--fg-muted) !important;
+  font-family: var(--mono);
+}
+
+.preview-row .tag {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 14px;
+  font-size: 11px;
+  font-weight: 600;
+  margin: 1px 3px 1px 0;
+  font-family: var(--font);
+}
+.tag-a {
+  color: oklch(0.45 0.18 25);
+  background: oklch(0.94 0.05 25);
+  border: 1px solid oklch(0.85 0.1 25 / 0.45);
+}
+.tag-b {
+  color: oklch(0.4 0.16 145);
+  background: oklch(0.93 0.05 145);
+  border: 1px solid oklch(0.78 0.1 145 / 0.45);
+}
+.tag-c {
+  color: oklch(0.42 0.17 250);
+  background: oklch(0.93 0.04 250);
+  border: 1px solid oklch(0.78 0.09 250 / 0.45);
+}
+.tag-d {
+  color: oklch(0.45 0.16 80);
+  background: oklch(0.95 0.05 80);
+  border: 1px solid oklch(0.85 0.1 80 / 0.45);
+}
+.tag-e {
+  color: oklch(0.45 0.17 320);
+  background: oklch(0.94 0.05 320);
+  border: 1px solid oklch(0.83 0.1 320 / 0.45);
+}
+html[data-theme="dark"] .tag-a {
+  color: oklch(0.85 0.13 25);
+  background: oklch(0.25 0.08 25);
+  border-color: oklch(0.4 0.12 25 / 0.5);
+}
+html[data-theme="dark"] .tag-b {
+  color: oklch(0.85 0.12 145);
+  background: oklch(0.22 0.07 145);
+  border-color: oklch(0.4 0.1 145 / 0.5);
+}
+html[data-theme="dark"] .tag-c {
+  color: oklch(0.85 0.12 250);
+  background: oklch(0.22 0.06 250);
+  border-color: oklch(0.4 0.09 250 / 0.5);
+}
+html[data-theme="dark"] .tag-d {
+  color: oklch(0.85 0.12 80);
+  background: oklch(0.24 0.07 80);
+  border-color: oklch(0.4 0.1 80 / 0.5);
+}
+html[data-theme="dark"] .tag-e {
+  color: oklch(0.85 0.13 320);
+  background: oklch(0.24 0.07 320);
+  border-color: oklch(0.4 0.1 320 / 0.5);
+}
+
+/* The 5th preview row was a fade tease — drop on the simplified layout */
+.preview-row-fade {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .preview-row {
+    grid-template-columns: 1fr 0.8fr;
+    grid-template-rows: auto auto;
+  }
+  .preview-row > span:nth-child(n + 3) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ─── FEATURES ─────────────────────────────────────────────── */
+.features {
+  padding-top: 56px;
+  padding-bottom: 56px;
+}
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.feature-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px 22px;
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 0.5s ease,
+    transform 0.5s ease,
+    border-color 0.2s;
+}
+.feature-card.in-view {
+  opacity: 1;
+  transform: translateY(0);
+}
+.feature-card:hover {
+  border-color: color-mix(in oklch, var(--accent) 35%, var(--border));
+}
+.feature-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-light);
+  color: var(--accent);
+  margin-bottom: 14px;
+}
+.feature-card h3 {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin-bottom: 8px;
+}
+.feature-card p {
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--fg-muted);
+}
+.feature-card .mono {
+  font-family: var(--mono);
+  font-size: 12px;
+  background: var(--bg);
+  padding: 1px 6px;
+  border-radius: var(--radius-xs);
+  color: var(--fg);
+}
+
+@media (max-width: 720px) {
+  .features-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ─── HOW IT WORKS — horizontal row of 4 cards ─────────────── */
+.how {
+  padding-top: 56px;
+  padding-bottom: 56px;
+}
+.how-steps {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
+  gap: 8px;
+  align-items: stretch;
+  max-width: 820px;
+  margin: 0 auto;
+}
+.how-step {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 0.5s ease,
+    transform 0.5s ease,
+    border-color 0.2s;
+}
+.how-step.in-view {
+  opacity: 1;
+  transform: translateY(0);
+}
+.how-step:hover {
+  border-color: color-mix(in oklch, var(--accent) 35%, var(--border));
+}
+.how-num {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-light);
+  border: 1px solid color-mix(in oklch, var(--accent) 22%, transparent);
+  padding: 3px 9px;
+  border-radius: 8px;
+}
+.how-step h3 {
+  font-size: 14.5px;
+  font-weight: 700;
+  margin: 0;
+}
+.how-step p {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--fg-muted);
+  margin: 0;
+}
+.how-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: color-mix(in oklch, var(--accent) 65%, var(--border));
+  padding: 0 2px;
+  flex-shrink: 0;
+}
+
+/* On narrow viewports stack vertically and rotate arrow to point down */
+@media (max-width: 720px) {
+  .how-steps {
+    grid-template-columns: 1fr;
+    max-width: 540px;
+    gap: 10px;
+  }
+  .how-step {
+    padding: 22px 24px;
+  }
+  .how-step h3 {
+    font-size: 15.5px;
+  }
+  .how-step p {
+    font-size: 13px;
+  }
+  .how-arrow {
+    transform: rotate(90deg);
+    padding: 2px 0;
+  }
+}
+
+/* ─── TECH ─────────────────────────────────────────────────── */
+.tech {
+  padding-top: 56px;
+  padding-bottom: 56px;
+}
+.tech-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.tech-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 18px 20px;
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 0.45s ease,
+    transform 0.45s ease,
+    border-color 0.2s;
+}
+.tech-card.in-view {
+  opacity: 1;
+  transform: translateY(0);
+}
+.tech-card:hover {
+  border-color: color-mix(in oklch, var(--accent) 35%, var(--border));
+}
+.tech-card-name {
+  font-weight: 700;
+  font-size: 14.5px;
+  margin-bottom: 6px;
+  letter-spacing: -0.01em;
+}
+.tech-card-desc {
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--fg-muted);
+}
+.tech-card-desc .mono {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  background: var(--bg);
+  padding: 1px 5px;
+  border-radius: var(--radius-xs);
+  color: var(--fg);
+}
+@media (max-width: 720px) {
+  .tech-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 480px) {
+  .tech-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ─── BOTTOM CTA — inline upload ───────────────────────────── */
+.cta-bottom {
+  padding-top: 24px;
+  padding-bottom: 64px;
+}
+.cta-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  padding: 36px 32px 32px;
+  border-radius: var(--radius);
+}
+.cta-upload .cta-title {
+  font-size: clamp(22px, 2.6vw, 28px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-align: center;
+  margin-bottom: 8px;
+}
+.cta-upload .cta-sub {
+  font-size: 14px;
+  color: var(--fg-muted);
+  text-align: center;
+  max-width: 480px;
+  margin: 0 auto 24px;
+  line-height: 1.65;
+}
+.cta-upload .drop-zone {
+  margin-bottom: 18px;
+}
+.cta-upload .required-info {
+  margin-bottom: 0;
+}
+.cta-upload .drop-zone.loading {
+  pointer-events: none;
+  opacity: 0.65;
+}
+
+/* Status pill below the drop-zone */
+.cta-status {
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+}
+.cta-status.status-validating {
+  background: var(--accent-light);
+  color: var(--accent);
+  border: 1px solid color-mix(in oklch, var(--accent) 20%, transparent);
+}
+.cta-status.status-success {
+  background: var(--success-bg);
+  color: var(--success);
+  border: 1px solid color-mix(in oklch, var(--success) 25%, transparent);
+}
+.cta-status.status-error {
+  background: var(--error-bg);
+  color: var(--error);
+  border: 1px solid color-mix(in oklch, var(--error) 25%, transparent);
+}
+
+/* ─── FOOTER ───────────────────────────────────────────────── */
+.footer {
+  border-top: 1px solid var(--border);
+  padding: 24px;
+  margin-top: 12px;
+  box-sizing: border-box;
+}
+.footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  text-align: center;
+}
+.footer-brand {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.footer-brand .brand-name {
+  font-size: 14px;
+  font-weight: 700;
+}
+.footer-tag {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--fg-muted);
+}
+.footer-meta {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--fg-muted);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.footer-dot {
+  opacity: 0.5;
+}
