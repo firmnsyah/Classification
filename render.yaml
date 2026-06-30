@@ -1,0 +1,16 @@
+# Render Blueprint — deploy with one click from the Render dashboard
+# (New → Blueprint) after pushing this folder to GitHub as the repo root.
+# If instead you deploy the FULL monorepo (root contains Pipeline/ and
+# Website/), uncomment `rootDir: Website` below.
+services:
+  - type: web
+    name: volunteer-classifier
+    runtime: python
+    plan: free
+    # rootDir: Website
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --workers 1 --threads 8 --timeout 120 --bind 0.0.0.0:$PORT
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.4

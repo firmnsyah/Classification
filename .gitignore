@@ -1,0 +1,10 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Generated classification results (recreated at runtime)
+static/results/*.xlsx
+
+# Local env / logs
+.env
+*.log

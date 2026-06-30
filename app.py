@@ -38,7 +38,12 @@ except ImportError:
 # ─── App & Paths ──────────────────────────────────────────────────────────────
 app = Flask(__name__)
 BASE_DIR = Path(__file__).parent
-MODEL_DIR = BASE_DIR.parent / 'Pipeline' / 'Output'
+# Prefer a self-contained local models/ dir (used in production / standalone
+# deploy). Fall back to the sibling Pipeline/Output used during local dev so
+# the app keeps working from the full repo checkout.
+_LOCAL_MODELS = BASE_DIR / 'models'
+_PIPELINE_MODELS = BASE_DIR.parent / 'Pipeline' / 'Output'
+MODEL_DIR = _LOCAL_MODELS if (_LOCAL_MODELS / 'svm_pipeline.joblib').exists() else _PIPELINE_MODELS
 RESULTS_DIR = BASE_DIR / 'static' / 'results'
 RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
